@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="gu">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>આધુનિક ભારત ઇતિહાસ ક્વિઝ</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Gujarati:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Noto Sans Gujarati', sans-serif;
+            background-color: #eef2f5; /* Light bluish-gray background */
+        }
+        .quiz-container {
+            background: #ffffff;
+            border-radius: 24px;
+            box-shadow: 0 20px 40px -10px rgba(0, 38, 77, 0.15);
+            border: 1px solid #e5e7eb;
+        }
+        .option-btn {
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 10px -2px rgba(0, 38, 77, 0.08);
+            border-width: 2px;
+            font-weight: 500;
+        }
+        .option-btn:hover:not(:disabled) {
+            transform: translateY(-5px) scale(1.02);
+            box-shadow: 0 8px 20px -4px rgba(0, 38, 77, 0.15);
+        }
+        .option-btn:disabled {
+            cursor: not-allowed;
+            opacity: 0.9;
+        }
+        .correct {
+            background-color: #10b981 !important; /* Emerald-500 */
+            color: white !important;
+            border-color: #047857;
+            transform: scale(1.05);
+        }
+        .incorrect {
+            background-color: #ef4444 !important; /* Red-500 */
+            color: white !important;
+            border-color: #b91c1c;
+        }
+        .explanation-box {
+            background-color: #f0f9ff; /* Sky-50 */
+            border-left: 6px solid #38bdf8; /* Sky-400 */
+            transition: opacity 0.5s, transform 0.5s;
+            box-shadow: 0 4px 15px -2px rgba(56, 189, 248, 0.1);
+        }
+        .progress-bar-inner {
+            transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        #quiz {
+            max-height: 95vh;
+            display: flex;
+            flex-direction: column;
+        }
+        #quiz-body {
+            overflow-y: auto;
+            scrollbar-width: thin;
+            scrollbar-color: #9ca3af #eef2f5;
+        }
+        .btn-primary {
+            background: linear-gradient(45deg, #3b82f6, #60a5fa);
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px -2px rgba(59, 130, 246, 0.4);
+        }
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 7px 20px -4px rgba(59, 130, 246, 0.5);
+        }
+    </style>
+</head>
+<body class="flex items-center justify-center min-h-screen p-2 md:p-4">
+
+    <div id="quiz" class="quiz-container w-full max-w-3xl mx-auto">
+        <div id="quiz-header" class="p-6 border-b border-gray-200">
+            <h1 class="text-2xl md:text-3xl font-bold text-slate-800 text-center mb-4">આધુનિક ભારત ઇતિહાસ ક્વિઝ</h1>
+            <div class="flex justify-between items-center mb-3 text-gray-600">
+                <div id="score" class="text-lg font-bold bg-blue-500 text-white px-4 py-1 rounded-full shadow-md">સ્કોર: 0</div>
+                <div id="question-counter" class="text-lg font-semibold text-slate-700"></div>
+            </div>
+             <div class="w-full bg-gray-200 rounded-full h-3.5">
+                <div id="progressBar" class="bg-gradient-to-r from-sky-400 to-blue-500 h-3.5 rounded-full progress-bar-inner" style="width: 0%;"></div>
+            </div>
+        </div>
+        
+        <div id="quiz-body" class="p-6">
+            <div id="question-container" class="mb-6">
+                <p id="question" class="text-xl md:text-2xl font-semibold text-gray-800 leading-relaxed"></p>
+            </div>
+
+            <div id="options" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <!-- Options will be dynamically inserted here -->
+            </div>
+
+            <div id="explanation-container" class="mt-6">
+                <div id="explanation" class="explanation-box p-5 rounded-lg hidden">
+                    <h3 class="font-bold text-lg text-sky-800 mb-2">સમજૂતી:</h3>
+                    <p id="explanation-text" class="text-gray-700 leading-relaxed"></p>
+                </div>
+            </div>
+        </div>
+
+        <div id="navigation" class="p-6 text-center mt-auto border-t border-gray-200 bg-gray-50 rounded-b-2xl">
+            <button id="next-btn" class="btn-primary text-white font-bold py-3 px-10 rounded-lg hover:bg-blue-700 w-full sm:w-auto hidden">આગળનો પ્રશ્ન</button>
+        </div>
+        
+        <div id="result-container" class="hidden text-center p-8">
+            <h2 class="text-4xl font-bold text-slate-800 mb-4">ક્વિઝ પૂર્ણ!</h2>
+            <p class="text-2xl mb-2">તમારો અંતિમ સ્કોર છે:</p>
+            <p id="final-score" class="text-6xl font-bold text-blue-600 mb-8"></p>
+            <p id="final-message" class="text-xl mb-8"></p>
+            <button id="restart-btn" class="bg-green-500 text-white font-bold py-3 px-10 rounded-lg hover:bg-green-600 transition duration-300 shadow-lg w-full sm:w-auto">ફરીથી રમો</button>
+        </div>
+    </div>
+
+    <script>
+        const quizData = [
+            // Page 3
+            { question: "વાસ્કો દ ગામા 1498માં ભારતના કયા બંદરે પહોંચ્યો હતો?", options: ["સુરત", "ગોવા", "કાલીકટ", "કોચીન"], answer: "કાલીકટ", explanation: "વાસ્કો દ ગામા દરિયાઈ માર્ગે ભારત આવનાર પ્રથમ યુરોપિયન હતો. તે 1498માં કેરળના કાલીકટ બંદરે પહોંચ્યો, જ્યાં સ્થાનિક રાજા ઝામોરીને તેનું સ્વાગત કર્યું." },
+            { question: "1651માં બંગાળમાં પ્રથમ અંગ્રેજી કારખાનું કઈ નદીના કિનારે સ્થાપવામાં આવ્યું હતું?", options: ["ગંગા", "હુગલી", "દામોદર", "બ્રહ્મપુત્રા"], answer: "હુગલી", explanation: "ઈસ્ટ ઈન્ડિયા કંપનીએ બંગાળના સુબેદાર શાહશુજાની પરવાનગીથી 1651માં હુગલી નદીના કિનારે પોતાનું પ્રથમ કારખાનું સ્થાપ્યું." },
+            { question: "ભારતના પૂર્વ કિનારે અંગ્રેજોએ 1611માં પોતાનું પ્રથમ કારખાનું ક્યાં ખોલ્યું?", options: ["મદ્રાસ", "કલકત્તા", "મસુલીપટ્ટનમ", "વિશાખાપટ્ટનમ"], answer: "મસુલીપટ્ટનમ", explanation: "પૂર્વ કિનારે અંગ્રેજોનું પ્રથમ વેપારી કેન્દ્ર આંધ્રપ્રદેશના મસુલીપટ્ટનમમાં 1611માં સ્થાપવામાં આવ્યું હતું." },
+            { question: "કયો યુરોપિયન શોધકર્તા ભારત આવવા માંગતો હતો પણ આકસ્મિક રીતે અમેરિકા પહોંચી ગયો?", options: ["વાસ્કો દ ગામા", "ફર્ડિનાન્ડ મેગેલન", "જેમ્સ કૂક", "ક્રિસ્ટોફર કોલંબસ"], answer: "ક્રિસ્ટોફર કોલંબસ", explanation: "ઇટાલીનો નાવિક ક્રિસ્ટોફર કોલંબસ ભારતનો દરિયાઈ માર્ગ શોધવા નીકળ્યો હતો, પરંતુ તે એટલાન્ટિક મહાસાગર પાર કરીને 1492માં અમેરિકા ખંડ પર પહોંચી ગયો." },
+            { question: "ઈસ્ટ ઈન્ડિયા કંપનીને બીજા કયા લોકપ્રિય નામે ઓળખવામાં આવતી હતી?", options: ["રોયલ કંપની", "જોન કંપની", "બ્રિટિશ ટ્રેડિંગ કંપની", "ઈસ્ટર્ન કંપની"], answer: "જોન કંપની", explanation: "ઈસ્ટ ઈન્ડિયા કંપનીનું એક લોકપ્રિય ઉપનામ 'જોન કંપની' હતું, જે સામાન્ય લોકો અને વેપારીઓ દ્વારા ઉપયોગમાં લેવાતું હતું." },
+            // Page 4
+            { question: "1600 ઈ.સ.માં ઈસ્ટ ઈન્ડિયા કંપનીને ભારતમાં વેપાર કરવાનો એકાધિકાર કોણે આપ્યો?", options: ["રાજા જેમ્સ પ્રથમ", "રાણી વિક્ટોરિયા", "મહારાણી એલિઝાબેથ પ્રથમ", "રાજા ચાર્લ્સ દ્વિતીય"], answer: "મહારાણી એલિઝાબેથ પ્રથમ", explanation: "31 ડિસેમ્બર 1600ના રોજ, ઇંગ્લેન્ડની મહારાણી એલિઝાબેથ પ્રથમે એક શાહી ફરમાન દ્વારા ઈસ્ટ ઈન્ડિયા કંપનીને પૂર્વના દેશો સાથે વેપાર કરવાનો 15 વર્ષનો એકાધિકાર આપ્યો." },
+            { question: "પાણીપતની ત્રીજી લડાઈ (1761) કોની વચ્ચે થઈ હતી?", options: ["મરાઠા અને મુઘલ", "અહમદશાહ અબ્દાલી અને મરાઠા", "અંગ્રેજો અને મરાઠા", "અબ્દાલી અને શીખ"], answer: "અહમદશાહ અબ્દાલી અને મરાઠા", explanation: "પાણીપતનું ત્રીજું યુદ્ધ 14 જાન્યુઆરી 1761ના રોજ અફઘાન શાસક અહમદશાહ અબ્દાલી અને મરાઠા સામ્રાજ્ય વચ્ચે થયું હતું, જેમાં મરાઠાઓની કારમી હાર થઈ હતી." },
+            { question: "પ્લાસીના યુદ્ધ (1757) માં અંગ્રેજી સેનાનું નેતૃત્વ કોણે કર્યું હતું?", options: ["વોરન હેસ્ટિંગ્સ", "લોર્ડ ડેલહાઉઝી", "રોબર્ટ ક્લાઇવ", "આર્થર વેલેસ્લી"], answer: "રોબર્ટ ક્લાઇવ", explanation: "પ્લાસીના યુદ્ધમાં રોબર્ટ ક્લાઇવે કુનેહપૂર્વક અંગ્રેજી સેનાનું નેતૃત્વ કર્યું અને બંગાળના નવાબ સિરાજ-ઉદ-દૌલાને હરાવ્યો, જેનાથી ભારતમાં બ્રિટિશ શાસનનો પાયો નંખાયો." },
+            { question: "હૈદરાબાદનો અંતિમ નિઝામ કોણ હતો?", options: ["મહેબૂબ અલી ખાન", "આસફ જાહ ષષ્ઠમ", "મીર ઉસ્માન અલી ખાન", "મુઝફ્ફર જંગ"], answer: "મીર ઉસ્માન અલી ખાન", explanation: "મીર ઉસ્માન અલી ખાન હૈદરાબાદ રજવાડાના સાતમા અને અંતિમ નિઝામ હતા. 1948માં 'ઓપરેશન પોલો' દ્વારા હૈદરાબાદનું ભારતમાં વિલીનીકરણ થયું." },
+            // Page 5
+            { question: "સહાયક સંધિ પ્રણાલી સ્વીકારનાર પ્રથમ ભારતીય શાસક કોણ હતો?", options: ["મૈસુરનો ટીપુ સુલતાન", "અવધનો નવાબ", "પેશ્વા બાજીરાવ દ્વિતીય", "હૈદરાબાદનો નિઝામ"], answer: "હૈદરાબાદનો નિઝામ", explanation: "લોર્ડ વેલેસ્લી દ્વારા શરૂ કરાયેલી સહાયક સંધિ પ્રણાલી 1798માં સ્વીકારનાર હૈદરાબાદનો નિઝામ પ્રથમ ભારતીય શાસક હતો." },
+            { question: "બક્સરનું યુદ્ધ ક્યારે થયું હતું?", options: ["1757", "1761", "1764", "1772"], answer: "1764", explanation: "1764માં થયેલા બક્સરના યુદ્ધમાં અંગ્રેજોએ મુઘલ સમ્રાટ શાહ આલમ દ્વિતીય, અવધના નવાબ શુજા-ઉદ-દૌલા અને બંગાળના પૂર્વ નવાબ મીર કાસિમની સંયુક્ત સેનાને હરાવી." },
+            { question: "અંગ્રેજોએ મૈસુર સામ્રાજ્ય સાથે કુલ કેટલા યુદ્ધો લડ્યા?", options: ["2", "3", "4", "5"], answer: "4", explanation: "અંગ્રેજો અને મૈસુર રાજ્ય (હૈદર અલી અને ટીપુ સુલતાન) વચ્ચે 1767 થી 1799 દરમિયાન કુલ ચાર આંગ્લ-મૈસુર યુદ્ધો થયા હતા." },
+            { question: "ત્રીજું આંગ્લ-મૈસુર યુદ્ધ કઈ સંધિથી સમાપ્ત થયું?", options: ["મેંગલોરની સંધિ", "મદ્રાસની સંધિ", "શ્રીરંગપટ્ટનમની સંધિ", "સાલબાઈની સંધિ"], answer: "શ્રીરંગપટ્ટનમની સંધિ", explanation: "1792માં થયેલી શ્રીરંગપટ્ટનમની સંધિ દ્વારા ત્રીજા આંગ્લ-મૈસુર યુદ્ધનો અંત આવ્યો. આ સંધિ હેઠળ ટીપુ સુલતાને પોતાનું અડધું રાજ્ય અંગ્રેજોને સોંપવું પડ્યું." },
+            { question: "ટીપુ સુલતાન મસ્જિદ ક્યાં આવેલી છે?", options: ["મૈસુર", "બેંગ્લોર", "હૈદરાબાદ", "કોલકાતા"], answer: "કોલકાતા", explanation: "પ્રસિદ્ધ ટીપુ સુલતાન શાહી મસ્જિદ પશ્ચિમ બંગાળના કોલકાતા શહેરમાં આવેલી છે, જેનું નિર્માણ ટીપુના પુત્ર પ્રિન્સ ગુલામ મોહમ્મદે કરાવ્યું હતું." },
+            // Page 6
+            { question: "ભારતમાં કાયમી જમાબંધી (Permanent Settlement) નામની મહેસૂલ પ્રણાલી કોણે લાગુ કરી?", options: ["વોરન હેસ્ટિંગ્સ", "લોર્ડ કોર્નવોલિસ", "લોર્ડ વેલેસ્લી", "લોર્ડ વિલિયમ બેન્ટિંક"], answer: "લોર્ડ કોર્નવોલિસ", explanation: "1793માં ગવર્નર-જનરલ લોર્ડ કોર્નવોલિસે બંગાળ, બિહાર અને ઓડિશામાં જમીનદારો સાથે કાયમી જમાબંધી લાગુ કરી, જેમાં જમીન મહેસૂલની રકમ કાયમ માટે નિશ્ચિત કરવામાં આવી." },
+            { question: "ભારતમાં પ્રથમ રેલવે લાઇન 1853માં કયા બે શહેરો વચ્ચે શરૂ થઈ?", options: ["કલકત્તા અને રાણીગંજ", "મુંબઈ અને થાણે", "મદ્રાસ અને આરકોટ", "દિલ્હી અને મેરઠ"], answer: "મુંબઈ અને થાણે", explanation: "ભારતમાં પ્રથમ પેસેન્જર ટ્રેન 16 એપ્રિલ 1853ના રોજ મુંબઈના બોરી બંદરથી થાણે વચ્ચે દોડી હતી, જે ભારતીય રેલવેની શરૂઆત હતી." },
+            { question: "દાદાભાઈ નૌરોજી બ્રિટિશ સંસદમાં ક્યારે ચૂંટાયા હતા?", options: ["1885", "1892", "1901", "1906"], answer: "1892", explanation: "દાદાભાઈ નૌરોજી 1892માં લિબરલ પાર્ટીના ઉમેદવાર તરીકે ફિન્સબરી સેન્ટ્રલ મતવિસ્તારમાંથી બ્રિટિશ હાઉસ ઓફ કોમન્સમાં ચૂંટાનારા પ્રથમ ભારતીય (અને એશિયન) બન્યા." },
+            // Page 7
+            { question: "ભારતીય શિક્ષણનો 'મેગ્નાકાર્ટા' તરીકે ઓળખાતો 'વુડનો ખરીતો' (Wood's Despatch) કયા વર્ષે આવ્યો?", options: ["1835", "1854", "1882", "1904"], answer: "1854", explanation: "સર ચાર્લ્સ વુડ દ્વારા 1854માં રજૂ કરાયેલ આ ખરીતાએ ભારતમાં પ્રાથમિકથી યુનિવર્સિટી સ્તર સુધીની શિક્ષણ પ્રણાલીની એક વ્યાપક યોજના રજૂ કરી, તેથી તેને ભારતીય શિક્ષણનો 'મેગ્નાકાર્ટા' કહેવાય છે." },
+            { question: "બનારસ હિંદુ વિશ્વવિદ્યાલય (BHU)ની સ્થાપના કોણે કરી હતી?", options: ["એની બેસન્ટ", "સ્વામી વિવેકાનંદ", "પંડિત મદન મોહન માલવિય", "રાજા રામ મોહન રોય"], answer: "પંડિત મદન મોહન માલવિય", explanation: "બનારસ હિંદુ વિશ્વવિદ્યાલયની સ્થાપના 1916માં મહામના પંડિત મદન મોહન માલવિય દ્વારા કરવામાં આવી હતી, જેમાં એની બેસન્ટ અને દરભંગાના મહારાજાએ પણ મહત્વપૂર્ણ યોગદાન આપ્યું હતું." },
+            { question: "મરાઠી અખબાર 'કેસરી'ની સ્થાપના કોણે કરી હતી?", options: ["ગોપાલ કૃષ્ણ ગોખલે", "મહાત્મા ગાંધી", "બાલ ગંગાધર તિલક", "દાદાભાઈ નૌરોજી"], answer: "બાલ ગંગાધર તિલક", explanation: "લોકમાન્ય બાલ ગંગાધર તિલકે રાષ્ટ્રવાદી વિચારોના પ્રચાર માટે 1881માં મરાઠી ભાષામાં 'કેસરી' અને અંગ્રેજીમાં 'મરાઠા' નામના બે અખબારો શરૂ કર્યા હતા." },
+            // Page 8
+            { question: "ભારતનું પ્રથમ સમાચારપત્ર 'બંગાળ ગેઝેટ' કોણે શરૂ કર્યું હતું?", options: ["વિલિયમ જોન્સ", "જેમ્સ ઓગસ્ટસ હિક્કી", "ચાર્લ્સ વિલ્કિન્સ", "લોર્ડ વેલેસ્લી"], answer: "જેમ્સ ઓગસ્ટસ હિક્કી", explanation: "ભારતનું પ્રથમ મુદ્રિત સમાચારપત્ર 'હિકીઝ બંગાળ ગેઝેટ' હતું, જે 1780માં જેમ્સ ઓગસ્ટસ હિક્કી દ્વારા કોલકાતાથી શરૂ કરવામાં આવ્યું હતું." },
+            { question: "મહાત્મા ગાંધીએ દક્ષિણ આફ્રિકામાં કયું અખબાર શરૂ કર્યું હતું?", options: ["યંગ ઇન્ડિયા", "હરિજન", "નવજીવન", "ઇન્ડિયન ઓપિનિયન"], answer: "ઇન્ડિયન ઓપિનિયન", explanation: "ગાંધીજીએ 1903માં દક્ષિણ આફ્રિકામાં વસતા ભારતીયોના અધિકારો માટે લડવા અને તેમના મંતવ્યો વ્યક્ત કરવા માટે 'ઇન્ડિયન ઓપિનિયન' નામનું સાપ્તાહિક શરૂ કર્યું હતું." },
+            { question: "અંગ્રેજોએ કુશાસનનો આરોપ લગાવીને અવધ રાજ્યનું વિલીનીકરણ ક્યારે કર્યું?", options: ["1848", "1853", "1856", "1857"], answer: "1856", explanation: "લોર્ડ ડેલહાઉઝીએ નવાબ વાજિદ અલી શાહ પર કુશાસનનો આરોપ મૂકીને 1856માં અવધ રાજ્યને બ્રિટિશ સામ્રાજ્યમાં ભેળવી દીધું, જે 1857ના વિપ્લવનું એક મુખ્ય કારણ બન્યું." },
+            // Page 9
+            { question: "1857ના વિપ્લવની શરૂઆત ક્યાંથી થઈ હતી?", options: ["બેરકપુર", "દિલ્હી", "કાનપુર", "મેરઠ"], answer: "મેરઠ", explanation: "1857ના સ્વાતંત્ર્ય સંગ્રામની સત્તાવાર શરૂઆત 10 મે 1857ના રોજ મેરઠની છાવણીમાં સિપાહીઓના બળવાથી થઈ હતી." },
+            { question: "1857ના વિપ્લવનું તાત્કાલિક કારણ શું હતું?", options: ["સહાયક સંધિ", "ખાલસા નીતિ", "કાયમી જમાબંધી", "ચરબીવાળા કારતૂસ"], answer: "ચરબીવાળા કારતૂસ", explanation: "નવી એનફિલ્ડ રાઇફલમાં ગાય અને ડુક્કરની ચરબીવાળા કારતૂસનો ઉપયોગ થતો હોવાની અફવાએ હિન્દુ અને મુસ્લિમ સિપાહીઓની ધાર્મિક ભાવનાઓને ઠેસ પહોંચાડી, જે વિપ્લવનું તાત્કાલિક કારણ બન્યું." },
+            // Page 10
+            { question: "વલ્લભભાઈ પટેલને 'સરદાર'ની ઉપાધિ કયા આંદોલન દરમિયાન મળી હતી?", options: ["ખેડા સત્યાગ્રહ", "ચંપારણ સત્યાગ્રહ", "બારડોલી સત્યાગ્રહ", "નાગપુર ઝંડા સત્યાગ્રહ"], answer: "બારડોલી સત્યાગ્રહ", explanation: "1928માં ગુજરાતના બારડોલી તાલુકામાં ખેડૂતોના લગાન વિરોધી આંદોલનનું સફળ નેતૃત્વ કરવા બદલ ત્યાંની મહિલાઓએ વલ્લભભાઈ પટેલને 'સરદાર'નું બિરુદ આપ્યું." },
+            { question: "કેરળમાં થયેલો મોપલા વિદ્રોહ કયા વર્ષે થયો હતો?", options: ["1905", "1919", "1921", "1930"], answer: "1921", explanation: "1921માં કેરળના માલાબાર વિસ્તારમાં મુસ્લિમ ખેડૂતો (મોપલા) દ્વારા બ્રિટિશ શાસન અને હિન્દુ જમીનદારો વિરુદ્ધ આ વિદ્રોહ થયો હતો, જે પાછળથી હિંસક બન્યો." },
+            { question: "અખિલ ભારતીય કિસાન સભાના પ્રથમ અધ્યક્ષ કોણ હતા?", options: ["એન.જી. રંગા", "પી.સી. જોષી", "સ્વામી સહજાનંદ સરસ્વતી", "આચાર્ય નરેન્દ્ર દેવ"], answer: "સ્વામી સહજાનંદ સરસ્વતી", explanation: "1936માં લખનઉમાં સ્થપાયેલી અખિલ ભારતીય કિસાન સભાના પ્રથમ અધ્યક્ષ સ્વામી સહજાનંદ સરસ્વતી હતા." },
+            // Page 11
+            { question: "સત્યશોધક સમાજની સ્થાપના કોણે કરી હતી?", options: ["આત્મારામ પાંડુરંગ", "સ્વામી દયાનંદ સરસ્વતી", "જ્યોતિરાવ ફુલે", "બી.આર. આંબેડકર"], answer: "જ્યોતિરાવ ફુલે", explanation: "મહાત્મા જ્યોતિરાવ ફુલેએ 1873માં મહારાષ્ટ્રમાં બ્રાહ્મણવાદ અને જાતિગત ભેદભાવ વિરુદ્ધ નીચલી જાતિના લોકોના શિક્ષણ અને સામાજિક અધિકારો માટે 'સત્યશોધક સમાજ'ની સ્થાપના કરી." },
+            { question: "'આત્મસન્માન આંદોલન'ની શરૂઆત કોણે કરી હતી?", options: ["બી.આર. આંબેડકર", "જ્યોતિરાવ ફુલે", "નારાયણ ગુરુ", "ઇ.વી. રામાસ્વામી 'પેરિયાર'"], answer: "ઇ.વી. રામાસ્વામી 'પેરિયાર'", explanation: "દક્ષિણ ભારતમાં બ્રાહ્મણવાદી વર્ચસ્વ અને જાતિપ્રથા વિરુદ્ધ 'પેરિયાર' તરીકે જાણીતા ઇ.વી. રામાસ્વામીએ 1925માં આત્મસન્માન આંદોલન શરૂ કર્યું." },
+            { question: "એશિયાટિક સોસાયટી ઓફ બંગાળની સ્થાપના 1784માં કોણે કરી હતી?", options: ["વોરન હેસ્ટિંગ્સ", "મેક્સમૂલર", "વિલિયમ જોન્સ", "જેમ્સ પ્રિન્સેપ"], answer: "વિલિયમ જોન્સ", explanation: "સર વિલિયમ જોન્સે 1784માં કોલકાતામાં પ્રાચીન ભારતીય ઇતિહાસ, સંસ્કૃતિ અને સાહિત્યના અભ્યાસને પ્રોત્સાહન આપવા માટે એશિયાટિક સોસાયટીની સ્થાપના કરી." },
+            // Page 12
+            { question: "રામકૃષ્ણ પરમહંસનું મૂળ નામ શું હતું?", options: ["નરેન્દ્રનાથ દત્ત", "મૂળશંકર તિવારી", "ગદાધર ચટ્ટોપાધ્યાય", "વિશ્વેશ્વર દત્ત"], answer: "ગદાધર ચટ્ટોપાધ્યાય", explanation: "સ્વામી વિવેકાનંદના ગુરુ અને મહાન સંત શ્રી રામકૃષ્ણ પરમહંસનું બાળપણનું નામ ગદાધર ચટ્ટોપાધ્યાય હતું." },
+            { question: "સર્વન્ટ્સ ઓફ ઈન્ડિયા સોસાયટીની સ્થાપના કોણે કરી હતી?", options: ["બાલ ગંગાધર તિલક", "દાદાભાઈ નૌરોજી", "મહાત્મા ગાંધી", "ગોપાલ કૃષ્ણ ગોખલે"], answer: "ગોપાલ કૃષ્ણ ગોખલે", explanation: "ગાંધીજીના રાજકીય ગુરુ, ગોપાલ કૃષ્ણ ગોખલેએ 1905માં પુણેમાં દેશની સેવા માટે સમર્પિત કાર્યકરો તૈયાર કરવાના ઉદ્દેશ્યથી 'સર્વન્ટ્સ ઓફ ઈન્ડિયા સોસાયટી'ની સ્થાપના કરી." },
+            { question: "બાળ વિવાહ જેવી સામાજિક કુરીતિને રોકવા માટે 1929માં કયો અધિનિયમ પસાર થયો હતો?", options: ["શારદા અધિનિયમ", "વુડનો ખરીતો", "રેગ્યુલેટિંગ એક્ટ", "સતી પ્રથા નિષેધ અધિનિયમ"], answer: "શારદા અધિનિયમ", explanation: "બાળ વિવાહ રોકવા માટે, છોકરીઓ માટે લગ્નની લઘુત્તમ વય 14 વર્ષ અને છોકરાઓ માટે 18 વર્ષ નક્કી કરતો શારદા અધિનિયમ 1929માં પસાર કરવામાં આવ્યો." },
+            // Page 13
+            { question: "રામકૃષ્ણ મિશનની સ્થાપના કોણે કરી હતી?", options: ["રામકૃષ્ણ પરમહંસ", "સ્વામી દયાનંદ સરસ્વતી", "સ્વામી વિવેકાનંદ", "રાજા રામ મોહન રોય"], answer: "સ્વામી વિવેકાનંદ", explanation: "સ્વામી વિવેકાનંદે 1897માં પોતાના ગુરુ શ્રી રામકૃષ્ણ પરમહંસના ઉપદેશો અને વેદાંત દર્શનના પ્રચાર માટે 'રામકૃષ્ણ મિશન'ની સ્થાપના કરી." },
+            { question: "1893માં શિકાગોમાં યોજાયેલી વિશ્વ ધર્મ સંસદમાં ભારતનું પ્રતિનિધિત્વ કોણે કર્યું હતું?", options: ["મહાત્મા ગાંધી", "રવીન્દ્રનાથ ટાગોર", "સ્વામી વિવેકાનંદ", "દાદાભાઈ નૌરોજી"], answer: "સ્વામી વિવેકાનંદ", explanation: "સ્વામી વિવેકાનંદે 1893માં શિકાગો ખાતેની વિશ્વ ધર્મ સંસદમાં પોતાના ઐતિહાસિક ભાષણ દ્વારા હિન્દુ ધર્મ અને ભારતીય દર્શનનો વિશ્વને પરિચય કરાવ્યો." },
+            { question: "ભારતીય રાષ્ટ્રીય કોંગ્રેસની પ્રથમ ભારતીય મહિલા અધ્યક્ષ કોણ હતી?", options: ["એની બેસન્ટ", "વિજયાલક્ષ્મી પંડિત", "સરોજિની નાયડુ", "ઈન્દિરા ગાંધી"], answer: "સરોજિની નાયડુ", explanation: "સરોજિની નાયડુ 1925ના કાનપુર અધિવેશનમાં કોંગ્રેસના અધ્યક્ષ બન્યા અને આ પદ સંભાળનાર પ્રથમ ભારતીય મહિલા હતા. (એની બેસન્ટ પ્રથમ મહિલા અધ્યક્ષ હતા, પરંતુ તેઓ આઇરિશ હતા.)" },
+            // Page 14
+            { question: "કોંગ્રેસની સ્થાપના (1885) સમયે ભારતના વાઇસરોય કોણ હતા?", options: ["લોર્ડ રિપન", "લોર્ડ લિટન", "લોર્ડ ડફરિન", "લોર્ડ કર્ઝન"], answer: "લોર્ડ ડફરિન", explanation: "જ્યારે 1885માં એ.ઓ. હ્યુમ દ્વારા ભારતીય રાષ્ટ્રીય કોંગ્રેસની સ્થાપના કરવામાં આવી, ત્યારે ભારતના વાઇસરોય લોર્ડ ડફરિન હતા." },
+            { question: "ગાંધીજીએ ભારતીય રાષ્ટ્રીય કોંગ્રેસના કયા એકમાત્ર અધિવેશનની અધ્યક્ષતા કરી હતી?", options: ["કલકત્તા, 1920", "લાહોર, 1929", "બેલગામ, 1924", "કરાચી, 1931"], answer: "બેલગામ, 1924", explanation: "મહાત્મા ગાંધીએ તેમના સમગ્ર રાજકીય જીવનમાં માત્ર એક જ વાર 1924માં કર્ણાટકના બેલગામ ખાતે યોજાયેલા કોંગ્રેસ અધિવેશનની અધ્યક્ષતા કરી હતી." },
+            { question: "લાલ-બાલ-પાલ તરીકે પ્રખ્યાત ત્રિપુટીમાં કોનો સમાવેશ થતો નથી?", options: ["લાલા લાજપત રાય", "બાલ ગંગાધર તિલક", "બિપિન ચંદ્ર પાલ", "ગોપાલ કૃષ્ણ ગોખલે"], answer: "ગોપાલ કૃષ્ણ ગોખલે", explanation: "લાલ (લાલા લાજપત રાય - પંજાબ), બાલ (બાલ ગંગાધર તિલક - મહારાષ્ટ્ર), અને પાલ (બિપિન ચંદ્ર પાલ - બંગાળ) એ કોંગ્રેસના ઉગ્રવાદી નેતાઓની પ્રખ્યાત ત્રિપુટી હતી. ગોપાલ કૃષ્ણ ગોખલે મવાળવાદી નેતા હતા." }
+        ];
+
+        let currentQuestionIndex = 0;
+        let score = 0;
+
+        const questionEl = document.getElementById('question');
+        const optionsEl = document.getElementById('options');
+        const explanationContainerEl = document.getElementById('explanation');
+        const explanationTextEl = document.getElementById('explanation-text');
+        const nextBtn = document.getElementById('next-btn');
+        const scoreEl = document.getElementById('score');
+        const questionCounterEl = document.getElementById('question-counter');
+        const resultContainerEl = document.getElementById('result-container');
+        const finalScoreEl = document.getElementById('final-score');
+        const finalMessageEl = document.getElementById('final-message');
+        const restartBtn = document.getElementById('restart-btn');
+        const progressBarEl = document.getElementById('progressBar');
+        const quizBodyEl = document.getElementById('quiz-body');
+        const quizHeaderEl = document.getElementById('quiz-header');
+        const navigationEl = document.getElementById('navigation');
+
+        function startQuiz() {
+            currentQuestionIndex = 0;
+            score = 0;
+            resultContainerEl.classList.add('hidden');
+            quizHeaderEl.classList.remove('hidden');
+            quizBodyEl.classList.remove('hidden');
+            navigationEl.classList.remove('hidden');
+            scoreEl.textContent = `સ્કોર: ${score}`;
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            explanationContainerEl.classList.add('hidden');
+            nextBtn.classList.add('hidden');
+            
+            const currentQuestion = quizData[currentQuestionIndex];
+            questionEl.textContent = currentQuestion.question;
+            optionsEl.innerHTML = '';
+            
+            // Shuffle options
+            const shuffledOptions = [...currentQuestion.options].sort(() => Math.random() - 0.5);
+
+            shuffledOptions.forEach(option => {
+                const button = document.createElement('button');
+                button.textContent = option;
+                button.classList.add('option-btn', 'w-full', 'p-4', 'text-left', 'bg-white', 'rounded-xl', 'border-gray-200', 'hover:bg-sky-50', 'hover:border-sky-400');
+                button.onclick = selectAnswer;
+                optionsEl.appendChild(button);
+            });
+            
+            questionCounterEl.textContent = `પ્રશ્ન ${currentQuestionIndex + 1} / ${quizData.length}`;
+            updateProgressBar();
+        }
+        
+        function updateProgressBar() {
+            const progress = ((currentQuestionIndex) / quizData.length) * 100;
+            progressBarEl.style.width = `${progress}%`;
+        }
+
+        function selectAnswer(e) {
+            const selectedBtn = e.target;
+            const answer = quizData[currentQuestionIndex].answer;
+            const correct = selectedBtn.textContent === answer;
+
+            if (correct) {
+                score++;
+                selectedBtn.classList.add('correct');
+            } else {
+                selectedBtn.classList.add('incorrect');
+            }
+            
+            scoreEl.textContent = `સ્કોર: ${score}`;
+            Array.from(optionsEl.children).forEach(button => {
+                button.disabled = true;
+                if(button.textContent === answer) {
+                    button.classList.add('correct');
+                }
+            });
+
+            explanationTextEl.textContent = quizData[currentQuestionIndex].explanation;
+            explanationContainerEl.classList.remove('hidden');
+            explanationContainerEl.style.opacity = '0';
+            explanationContainerEl.style.transform = 'translateY(10px)';
+            setTimeout(() => {
+                explanationContainerEl.style.opacity = '1';
+                explanationContainerEl.style.transform = 'translateY(0)';
+            }, 10);
+
+            nextBtn.classList.remove('hidden');
+        }
+
+        function showResults() {
+            quizHeaderEl.classList.add('hidden');
+            quizBodyEl.classList.add('hidden');
+            navigationEl.classList.add('hidden');
+            
+            resultContainerEl.classList.remove('hidden');
+            finalScoreEl.textContent = `${score} / ${quizData.length}`;
+            
+            const percentage = (score / quizData.length) * 100;
+            let message = '';
+            if (percentage === 100) {
+                message = 'ઉત્કૃષ્ટ! તમે ઇતિહાસના જાણકાર છો!';
+            } else if (percentage >= 75) {
+                message = 'ખૂબ સરસ! તમારું જ્ઞાન પ્રભાવશાળી છે.';
+            } else if (percentage >= 50) {
+                message = 'સારો પ્રયાસ! થોડી વધુ મહેનતની જરૂર છે.';
+            } else {
+                message = 'મહેનત કરતા રહો! પુનરાવર્તન સફળતાની ચાવી છે.';
+            }
+            finalMessageEl.textContent = message;
+        }
+
+        nextBtn.addEventListener('click', () => {
+            currentQuestionIndex++;
+            if (currentQuestionIndex < quizData.length) {
+                loadQuestion();
+            } else {
+                progressBarEl.style.width = `100%`;
+                showResults();
+            }
+        });
+
+        restartBtn.addEventListener('click', startQuiz);
+
+        startQuiz();
+    </script>
+</body>
+</html>
